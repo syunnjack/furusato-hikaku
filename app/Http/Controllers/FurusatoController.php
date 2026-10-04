@@ -28,6 +28,14 @@ class FurusatoController extends Controller
             ->orderByDesc('review_count')
             ->limit(8)
             ->get();
+        // **控除上限が大きい人向けの入口が無かった。**
+        // カタログ 25,308件のうち 5万円以上が 3,997件（約16%）あるのに、
+        // トップから辿れるのは「12,000円以下」だけだった。
+        // 羽毛布団・マットレス・おせち・定期便など、金額が大きい実需の品が並ぶ帯。
+        $premium = FurusatoItem::where('item_price', '>=', 50000)
+            ->orderByDesc('review_count')
+            ->limit(8)
+            ->get();
         $categoryCounts = FurusatoItem::query()
             ->selectRaw('category, COUNT(*) as total')
             ->whereNotNull('category')
@@ -58,6 +66,7 @@ class FurusatoController extends Controller
             'prefectureCount' => $prefectureCount,
             'latestSync' => $latestSync,
             'featured' => $featured,
+            'premium' => $premium,
             'affordable' => $affordable,
             'categoryCounts' => $categoryCounts,
             'popularPrefectures' => $popularPrefectures,

@@ -23,6 +23,10 @@ Route::get('/jichitai/{prefectureSlug}/{code}', [MunicipalityController::class, 
     ->name('municipalities.show');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+// **種類ごとに分ける。** 1ファイルに混ぜると Search Console で内訳が読めない。
+Route::get('/sitemap-main.xml', [SitemapController::class, 'main']);
+Route::get('/sitemap-municipality.xml', [SitemapController::class, 'municipality']);
+Route::get('/sitemap-item-{page}.xml', [SitemapController::class, 'item'])->whereNumber('page');
 Route::view('/about', 'about')->name('about');
 
 Route::post('/reviews', [ReviewController::class, 'store'])

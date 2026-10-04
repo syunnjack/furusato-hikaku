@@ -97,6 +97,21 @@
 </section>
 @endif
 
+@if($premium->isNotEmpty())
+<section class="content-section">
+  <div class="section-heading">
+    <div><span class="eyebrow">OVER &yen;50,000</span><h2>50,000円以上の人気返礼品</h2></div>
+    <a href="{{ route('furusato.search', ['min_price' => 50000, 'sort' => 'popular']) }}">この金額帯をもっと見る &rarr;</a>
+  </div>
+  <p class="text-muted">控除の上限は収入と家族構成で決まります。<strong>上限が大きい方は、この帯から選ぶと寄付の回数を減らせます。</strong>寝具・家電・定期便など、金額の大きい品が並びます。</p>
+  <div class="row row-cols-2 row-cols-md-4 g-3">
+    @foreach($premium as $item)
+      <div class="col">@include('furusato._item-card', ['item' => $item])</div>
+    @endforeach
+  </div>
+</section>
+@endif
+
 @if($popularPrefectures->isNotEmpty())
 <section class="content-section">
   <div class="section-heading"><div><span class="eyebrow">AREA</span><h2>地域から探す</h2></div></div>
