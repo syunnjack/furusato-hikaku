@@ -23,7 +23,7 @@
         '@type' => 'ListItem',
         'position' => $items->firstItem() + $i,
         'url' => route('furusato.show', $item),
-        'name' => $item->item_name,
+        'name' => $item->structuredName(),
     ])->all(),
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
 </script>

@@ -28,6 +28,34 @@ class FurusatoItem extends Model
         'catalog_page', 'synced_at',
     ];
 
+    /**
+     * Googleのマーチャントリスティングは構造化データの name を150字までしか受け付けない。
+     * 楽天の返礼品名は容量・内容量の選択肢まで並ぶので、150字を超えるものが出る。
+     * 見出しとtitleには全文を出し、JSON-LDに載せる分だけここで詰める。
+     */
+    public const STRUCTURED_NAME_LIMIT = 150;
+
+    /** 構造化データ用の商品名。150字を超える分は語の切れ目で落とす。 */
+    public function structuredName(): string
+    {
+        $name = trim((string) $this->item_name);
+
+        if (mb_strlen($name) <= self::STRUCTURED_NAME_LIMIT) {
+            return $name;
+        }
+
+        $cut = mb_substr($name, 0, self::STRUCTURED_NAME_LIMIT);
+
+        // 楽天の返礼品名は空白区切りの語の列なので、語の途中では切らない。
+        // ただし直前の空白が前すぎると何の品か分からなくなるので、2/3を下限にする。
+        $trimmed = rtrim((string) preg_replace('/\s+\S*$/u', '', $cut));
+        if (mb_strlen($trimmed) >= (int) (self::STRUCTURED_NAME_LIMIT * 2 / 3)) {
+            $cut = $trimmed;
+        }
+
+        return rtrim($cut);
+    }
+
     protected function casts(): array
     {
         return [

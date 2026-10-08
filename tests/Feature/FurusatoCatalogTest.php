@@ -71,6 +71,51 @@ class FurusatoCatalogTest extends TestCase
     }
 
     /** @return array<string, mixed> */
+    public function test_構造化データのnameは150字で切られる(): void
+    {
+        // 楽天の返礼品名は容量の選択肢まで並ぶので150字を超える。
+        // Googleのマーチャントリスティングはnameを150字までしか受け付けない。
+        $long = '【ふるさと納税】訳あり！おおいた豊後牛 '.str_repeat('500g 1kg 1.5kg 2kg ', 20);
+        $item = FurusatoItem::create(['item_name' => $long] + $this->itemAttributes());
+
+        $this->assertGreaterThan(150, mb_strlen($long));
+        $this->assertLessThanOrEqual(150, mb_strlen($item->structuredName()));
+        $this->assertStringStartsWith('【ふるさと納税】訳あり！おおいた豊後牛', $item->structuredName());
+        // 語の途中では切らない。
+        $this->assertStringEndsNotWith(' ', $item->structuredName());
+        $this->assertStringContainsString($item->structuredName(), $long);
+
+        $json = $this->jsonLd(route('furusato.show', $item), 'Product');
+        $this->assertLessThanOrEqual(150, mb_strlen($json['name']));
+
+        $json = $this->jsonLd('/search?keyword='.urlencode('豊後牛'), 'ItemList');
+        $this->assertLessThanOrEqual(150, mb_strlen($json['itemListElement'][0]['name']));
+    }
+
+    public function test_150字以内のnameはそのまま出る(): void
+    {
+        $item = FurusatoItem::create($this->itemAttributes());
+
+        $this->assertSame('北海道産 ホタテ 1kg', $item->structuredName());
+        $this->assertSame('北海道産 ホタテ 1kg', $this->jsonLd(route('furusato.show', $item), 'Product')['name']);
+    }
+
+    /** @return array<string, mixed> */
+    private function jsonLd(string $url, string $type): array
+    {
+        $html = $this->get($url)->assertOk()->getContent();
+        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', (string) $html, $matches);
+
+        foreach ($matches[1] as $block) {
+            $decoded = json_decode(trim($block), true);
+            if (is_array($decoded) && ($decoded['@type'] ?? null) === $type) {
+                return $decoded;
+            }
+        }
+
+        $this->fail($type.' のJSON-LDが '.$url.' に無い');
+    }
+
     private function itemAttributes(): array
     {
         return [

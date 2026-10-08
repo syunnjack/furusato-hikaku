@@ -8,7 +8,7 @@
 {!! json_encode(array_filter([
     '@@context' => 'https://schema.org',
     '@type' => 'Product',
-    'name' => $item->item_name,
+    'name' => $item->structuredName(),
     'image' => $item->image_url,
     'description' => $item->catchcopy ?: $item->item_name,
     'offers' => [
