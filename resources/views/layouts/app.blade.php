@@ -66,5 +66,21 @@
         </div>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @if(config('services.ga4.id'))
+    <script>
+      document.addEventListener('click', function (event) {
+        const link = event.target.closest('a[rel~="sponsored"]');
+        if (!link || typeof window.gtag !== 'function') return;
+        let linkDomain = '';
+        try { linkDomain = new URL(link.href).hostname; } catch (_) {}
+        window.gtag('event', 'affiliate_click', {
+          transport_type: 'beacon',
+          link_domain: linkDomain,
+          link_text: (link.innerText || '').trim().slice(0, 100),
+          page_path: location.pathname
+        });
+      }, true);
+    </script>
+    @endif
 </body>
 </html>
